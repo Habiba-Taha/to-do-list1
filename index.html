@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mego To-Do</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: 0.3s;
+    }
+
+    body.dark {
+        background: #121212;
+    }
+
+    .todo-box {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        width: 100%;
+        max-width: 420px;
+        transition: 0.3s;
+    }
+
+    body.dark .todo-box {
+        background: #1f1f1f;
+        color: white;
+    }
+
+    .task {
+        background: #f1f1f1;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    body.dark .task {
+        background: #333;
+    }
+
+    .task.completed span {
+        text-decoration: line-through;
+        opacity: 0.6;
+    }
+
+    .task span {
+        flex: 1;
+    }
+
+    small {
+        display: block;
+        font-size: 11px;
+        opacity: 0.7;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="todo-box">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h4>Mego To-Do ✅</h4>
+        <button class="btn btn-sm btn-dark" onclick="toggleDark()">🌙</button>
+    </div>
+
+    <input type="text" id="search" class="form-control mb-2" placeholder="Search task..." onkeyup="renderTasks()">
+
+    <div class="input-group mb-3">
+        <input type="text" id="taskInput" class="form-control" placeholder="Add task">
+        <button class="btn btn-success" onclick="addTask()">Add</button>
+    </div>
+
+    <div id="taskList"></div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("megoTasks")) || [];
+let dark = JSON.parse(localStorage.getItem("megoDark")) || false;
+
+if(dark) document.body.classList.add("dark");
+
+function save() {
+    localStorage.setItem("megoTasks", JSON.stringify(tasks));
+    localStorage.setItem("megoDark", JSON.stringify(dark));
+}
+
+function addTask() {
+    let input = document.getElementById("taskInput");
+    if(input.value.trim() === "") return;
+
+    tasks.push({
+        text: input.value,
+        date: new Date().toLocaleDateString(),
+        completed: false
+    });
+
+    input.value = "";
+    save();
+    renderTasks();
+}
+
+function renderTasks() {
+    let list = document.getElementById("taskList");
+    let search = document.getElementById("search").value.toLowerCase();
+    list.innerHTML = "";
+
+    tasks
+        .filter(t => t.text.toLowerCase().includes(search))
+        .forEach((task, i) => {
+            list.innerHTML += `
+                <div class="task ${task.completed ? "completed" : ""}">
+                    <input type="checkbox" ${task.completed ? "checked" : ""} onclick="toggleTask(${i})">
+                    <span>
+                        ${task.text}
+                        <small>${task.date}</small>
+                    </span>
+                    <button class="btn btn-danger btn-sm" onclick="deleteTask(${i})">✖</button>
+                </div>
+            `;
+        });
+}
+
+function toggleTask(i) {
+    tasks[i].completed = !tasks[i].completed;
+    save();
+    renderTasks();
+}
+
+function deleteTask(i) {
+    tasks.splice(i,1);
+    save();
+    renderTasks();
+}
+
+function toggleDark() {
+    dark = !dark;
+    document.body.classList.toggle("dark");
+    save();
+}
+
+renderTasks();
+</script>
+
+</body>
+</html>
